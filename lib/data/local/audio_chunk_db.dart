@@ -27,6 +27,7 @@ abstract class AudioChunkRepository {
     String sessionId, {
     bool deleteLocalFiles = true,
   });
+  Future<void> deleteAllChunks({bool deleteLocalFiles = true});
 }
 
 class SqfliteAudioChunkRepository implements AudioChunkRepository {
@@ -191,6 +192,25 @@ class SqfliteAudioChunkRepository implements AudioChunkRepository {
     }
     await db.delete(_table, where: 'session_id = ?', whereArgs: [sessionId]);
     _notify(sessionId);
+  }
+
+  @override
+  Future<void> deleteAllChunks({bool deleteLocalFiles = true}) async {
+    final db = await _open();
+    if (deleteLocalFiles) {
+      final rows = await db.query(_table);
+      for (final row in rows) {
+        final pathFile = row['path_file'] as String?;
+        if (pathFile != null && pathFile.isNotEmpty) {
+          final f = File(pathFile);
+          if (await f.exists()) {
+            await f.delete();
+          }
+        }
+      }
+    }
+    await db.delete(_table);
+    _notify(null);
   }
 }
 

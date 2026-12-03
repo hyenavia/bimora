@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/strings.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../shared/widgets/bimora_components.dart';
+import '../auth/delete_account_dialog.dart';
 
 class SettingsContent extends ConsumerWidget {
   const SettingsContent({super.key, required this.isWebReader});
@@ -67,6 +68,22 @@ class SettingsContent extends ConsumerWidget {
           foregroundColor: BimoraColors.ink,
           expand: true,
           onPressed: () => ref.read(authRepositoryProvider).signOut(),
+        ),
+        const SizedBox(height: 10),
+        BimoraButton(
+          key: const Key('delete_account_button'),
+          label: 'Hapus Akun & Semua Data',
+          icon: Icons.delete_forever_outlined,
+          color: BimoraColors.coral,
+          foregroundColor: BimoraColors.ink,
+          expand: true,
+          onPressed: () => showDeleteAccountDialog(context: context, ref: ref),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'Bimora v1.0.0',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall,
         ),
       ],
     );

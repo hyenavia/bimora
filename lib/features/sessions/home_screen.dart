@@ -14,9 +14,14 @@ import 'settings_screen.dart';
 import 'widgets/guidance_session_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key, required this.isWebReader});
+  const HomeScreen({
+    super.key,
+    required this.isWebReader,
+    this.mobileSettingsContent,
+  });
 
   final bool isWebReader;
+  final Widget? mobileSettingsContent;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -437,7 +442,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onOpenSession: (id) => context.push('/session/$id'),
           );
         } else if (_mobileNavIndex == 2) {
-          body = SettingsContent(isWebReader: widget.isWebReader);
+          body = (!widget.isWebReader && widget.mobileSettingsContent != null)
+              ? widget.mobileSettingsContent!
+              : SettingsContent(isWebReader: widget.isWebReader);
         } else {
           body = _buildSessionListPane(
             context: context,

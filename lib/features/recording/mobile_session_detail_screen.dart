@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,8 @@ import '../../data/models/guidance_session.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/session_repository.dart';
 import '../../shared/widgets/bimora_components.dart';
+import '../backup/backup_controller.dart';
+import '../backup/drive_backup_service.dart';
 import '../sessions/session_detail_screen.dart';
 import 'audio_import_service.dart';
 import 'audio_player_controller.dart';
@@ -34,6 +38,7 @@ class MobileSessionDetailScreen extends ConsumerStatefulWidget {
 class _MobileSessionDetailScreenState
     extends ConsumerState<MobileSessionDetailScreen> {
   bool _importing = false;
+  bool _restoringDriveAudio = false;
 
   Future<void> _importAudio(GuidanceSession session) async {
     final user = ref.read(authStateProvider).asData?.value;
@@ -64,6 +69,123 @@ class _MobileSessionDetailScreenState
     }
   }
 
+  Future<void> _backupChunk(
+    GuidanceSession session,
+    LocalAudioChunk chunk,
+  ) async {
+    final user = ref.read(authStateProvider).asData?.value;
+    if (user == null) return;
+    final ok = await ref
+        .read(backupControllerProvider.notifier)
+        .backupSingleChunk(uid: user.uid, session: session, chunk: chunk);
+    if (!mounted) return;
+    if (ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Potongan ${chunk.urutan} tercadang ke Google Drive / Bimora/.',
+          ),
+        ),
+      );
+    } else {
+      final err = ref.read(backupControllerProvider).errorMessage;
+      if (err != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      }
+    }
+  }
+
+  Future<void> _backupAllSessionChunks(
+    GuidanceSession session,
+    List<LocalAudioChunk> chunks,
+  ) async {
+    final user = ref.read(authStateProvider).asData?.value;
+    if (user == null) return;
+    final unbacked = chunks.where((c) => !c.isBackedUp).toList();
+    var okCount = 0;
+    for (final chunk in unbacked) {
+      if (!mounted) break;
+      final ok = await ref
+          .read(backupControllerProvider.notifier)
+          .backupSingleChunk(uid: user.uid, session: session, chunk: chunk);
+      if (ok) {
+        okCount++;
+      } else if (ref.read(backupControllerProvider).needsReconnect) {
+        break;
+      }
+    }
+    if (!mounted) return;
+    if (okCount > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '$okCount potongan dicadangkan ke Google Drive / Bimora/.',
+          ),
+        ),
+      );
+    } else {
+      final err = ref.read(backupControllerProvider).errorMessage;
+      if (err != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      }
+    }
+  }
+
+  Future<void> _freeLocalCopy(LocalAudioChunk chunk) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: BimoraColors.ivory,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: BimoraColors.ink, width: 2),
+        ),
+        title: Text(
+          'Hapus salinan lokal Potongan ${chunk.urutan}?',
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        content: const Text(
+          'Cadangan di Google Drive / Bimora/ tetap aman dan masih bisa diputar ulang kapan saja.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text(BimoraStrings.cancel),
+          ),
+          BimoraButton(
+            label: 'Hapus Lokal',
+            compact: true,
+            color: BimoraColors.lemon,
+            foregroundColor: BimoraColors.ink,
+            onPressed: () => Navigator.pop(dialogContext, true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      final freed = await ref
+          .read(backupControllerProvider.notifier)
+          .deleteLocalFileIfBackedUp(chunk);
+      if (mounted) {
+        setState(() {});
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Salinan lokal dihapus (${formatBytesReadable(freed)} dibebaskan).',
+            ),
+          ),
+        );
+      }
+    } on DriveBackupFailure catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
   Future<void> _deleteLocalChunk(
     GuidanceSession session,
     LocalAudioChunk chunk,
@@ -82,7 +204,7 @@ class _MobileSessionDetailScreenState
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         content: const Text(
-          'Berkas audio lokal untuk potongan ini akan dihapus permanen dari HP.',
+          'Potongan ini akan dihapus dari daftar catatan dan penyimpanan lokal HP.',
         ),
         actions: [
           TextButton(
@@ -118,12 +240,42 @@ class _MobileSessionDetailScreenState
         );
   }
 
+  Future<void> _playChunk(LocalAudioChunk chunk, {int startSeconds = 0, required String label}) async {
+    try {
+      LocalAudioChunk playable = chunk;
+      if (!File(chunk.pathFile).existsSync() && chunk.isBackedUp) {
+        setState(() => _restoringDriveAudio = true);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Mengunduh audio dari Google Drive...')),
+          );
+        }
+        playable = await ref
+            .read(backupControllerProvider.notifier)
+            .ensurePlayableLocalChunk(chunk);
+      }
+      await ref.read(audioPlayerControllerProvider.notifier).playChunk(
+            playable,
+            startSeconds: startSeconds,
+            label: label,
+          );
+    } on DriveBackupFailure catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _restoringDriveAudio = false);
+    }
+  }
+
   Future<void> _playAtSecond(
     List<LocalAudioChunk> chunks,
     int seconds,
     String label,
   ) async {
-    if (chunks.isEmpty) {
+    final resolved = resolveChunkAtSessionSecond(chunks, seconds);
+    if (resolved == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Belum ada berkas audio lokal di perangkat ini.'),
@@ -131,15 +283,18 @@ class _MobileSessionDetailScreenState
       );
       return;
     }
-    await ref
-        .read(audioPlayerControllerProvider.notifier)
-        .playAtSessionSecond(chunks, seconds, label: label);
+    await _playChunk(
+      resolved.chunk,
+      startSeconds: resolved.relativeSeconds,
+      label: label,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final sessionsAsync = ref.watch(sessionsStreamProvider);
     final chunksAsync = ref.watch(sessionAudioChunksProvider(widget.sessionId));
+    final backupState = ref.watch(backupControllerProvider);
     final localChunks = chunksAsync.asData?.value ?? const <LocalAudioChunk>[];
 
     return Scaffold(
@@ -186,7 +341,8 @@ class _MobileSessionDetailScreenState
                     icon: Icons.auto_awesome_outlined,
                     compact: true,
                     expand: true,
-                    onPressed: () => context.push('/session/${session.id}/summarize'),
+                    onPressed: () =>
+                        context.push('/session/${session.id}/summarize'),
                   )
                 : null,
             transcriptActionBar: (session.transkrip.trim().isNotEmpty ||
@@ -245,14 +401,17 @@ class _MobileSessionDetailScreenState
             audioTabContent: _AudioTabView(
               session: session,
               chunksAsync: chunksAsync,
+              backupState: backupState,
               importing: _importing,
+              restoringDriveAudio: _restoringDriveAudio,
               onRecordMore: () => context.push('/session/${session.id}/record'),
               onImportAudio: () => _importAudio(session),
               onTranscribe: () =>
                   context.push('/session/${session.id}/transcribe'),
-              onPlayChunk: (chunk) => ref
-                  .read(audioPlayerControllerProvider.notifier)
-                  .playChunk(chunk, label: session.topik),
+              onBackupAll: (chunks) => _backupAllSessionChunks(session, chunks),
+              onBackupChunk: (chunk) => _backupChunk(session, chunk),
+              onFreeLocalCopy: _freeLocalCopy,
+              onPlayChunk: (chunk) => _playChunk(chunk, label: session.topik),
               onDeleteChunk: (chunk) => _deleteLocalChunk(session, chunk),
             ),
           );
@@ -267,20 +426,30 @@ class _AudioTabView extends StatelessWidget {
   const _AudioTabView({
     required this.session,
     required this.chunksAsync,
+    required this.backupState,
     required this.importing,
+    required this.restoringDriveAudio,
     required this.onRecordMore,
     required this.onImportAudio,
     required this.onTranscribe,
+    required this.onBackupAll,
+    required this.onBackupChunk,
+    required this.onFreeLocalCopy,
     required this.onPlayChunk,
     required this.onDeleteChunk,
   });
 
   final GuidanceSession session;
   final AsyncValue<List<LocalAudioChunk>> chunksAsync;
+  final BackupState backupState;
   final bool importing;
+  final bool restoringDriveAudio;
   final VoidCallback onRecordMore;
   final VoidCallback onImportAudio;
   final VoidCallback onTranscribe;
+  final ValueChanged<List<LocalAudioChunk>> onBackupAll;
+  final ValueChanged<LocalAudioChunk> onBackupChunk;
+  final ValueChanged<LocalAudioChunk> onFreeLocalCopy;
   final ValueChanged<LocalAudioChunk> onPlayChunk;
   final ValueChanged<LocalAudioChunk> onDeleteChunk;
 
@@ -338,6 +507,8 @@ class _AudioTabView extends StatelessWidget {
               );
             }
 
+            final unbackedCount = chunks.where((c) => !c.isBackedUp).length;
+
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -348,74 +519,37 @@ class _AudioTabView extends StatelessWidget {
                   expand: true,
                   onPressed: onTranscribe,
                 ),
+                if (unbackedCount > 0) ...[
+                  const SizedBox(height: 10),
+                  BimoraButton(
+                    key: const Key('backup_session_drive_button'),
+                    label: 'Cadangkan ke Drive ($unbackedCount belum)',
+                    icon: Icons.cloud_upload_outlined,
+                    color: BimoraColors.white,
+                    foregroundColor: BimoraColors.ink,
+                    expand: true,
+                    loading: backupState.isBusy,
+                    onPressed:
+                        backupState.isBusy ? null : () => onBackupAll(chunks),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 for (final chunk in chunks) ...[
-                  BimoraCard(
-                    shadowOffset: 3,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Potongan ${chunk.urutan}',
-                                    style:
-                                        Theme.of(context).textTheme.titleMedium,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${formatMMSS(chunk.durasiDetik)} · ${formatBytesReadable(chunk.ukuranBytes)} · mulai ${formatMMSS(chunk.offsetMulaiDetik)}',
-                                    style:
-                                        Theme.of(context).textTheme.labelSmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            BimoraTagBadge(
-                              label: chunk.isBackedUp
-                                  ? 'TERCADANG'
-                                  : 'LOKAL DI HP',
-                              backgroundColor: chunk.isBackedUp
-                                  ? BimoraColors.mint
-                                  : BimoraColors.lemon,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: BimoraButton(
-                                label: 'Putar',
-                                icon: Icons.play_arrow,
-                                color: BimoraColors.white,
-                                foregroundColor: BimoraColors.ink,
-                                compact: true,
-                                onPressed: () => onPlayChunk(chunk),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            BimoraButton(
-                              label: 'Hapus',
-                              icon: Icons.delete_outline,
-                              color: BimoraColors.coral,
-                              foregroundColor: BimoraColors.ink,
-                              compact: true,
-                              onPressed: () => onDeleteChunk(chunk),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  _AudioChunkCard(
+                    chunk: chunk,
+                    isUploading:
+                        chunk.backupStatus == ChunkBackupStatus.mengunggah ||
+                            backupState.activeChunkId == chunk.id,
+                    busy: backupState.isBusy || restoringDriveAudio,
+                    onPlay: () => onPlayChunk(chunk),
+                    onBackup: () => onBackupChunk(chunk),
+                    onFreeLocal: () => onFreeLocalCopy(chunk),
+                    onDelete: () => onDeleteChunk(chunk),
                   ),
                   const SizedBox(height: 10),
                 ],
                 Text(
-                  'Audio disimpan di penyimpanan internal HP. Pencadangan ke Google Drive tersedia di tahap berikutnya.',
+                  'Cadangan disimpan di Google Drive / Bimora/ dengan verifikasi ukuran otomatis.',
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
               ],
@@ -423,6 +557,115 @@ class _AudioTabView extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+class _AudioChunkCard extends StatelessWidget {
+  const _AudioChunkCard({
+    required this.chunk,
+    required this.isUploading,
+    required this.busy,
+    required this.onPlay,
+    required this.onBackup,
+    required this.onFreeLocal,
+    required this.onDelete,
+  });
+
+  final LocalAudioChunk chunk;
+  final bool isUploading;
+  final bool busy;
+  final VoidCallback onPlay;
+  final VoidCallback onBackup;
+  final VoidCallback onFreeLocal;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final localExists =
+        chunk.pathFile.isNotEmpty && File(chunk.pathFile).existsSync();
+
+    final (badgeLabel, badgeColor) = switch (chunk.backupStatus) {
+      ChunkBackupStatus.tercadang => localExists
+          ? ('TERCADANG', BimoraColors.mint)
+          : ('TERCADANG (DRIVE)', BimoraColors.mint),
+      ChunkBackupStatus.mengunggah => ('MENGUNGGAH...', BimoraColors.lavender),
+      ChunkBackupStatus.gagal => ('GAGAL UNGGAH', BimoraColors.coral),
+      ChunkBackupStatus.tersimpanLokal => ('LOKAL DI HP', BimoraColors.lemon),
+    };
+
+    return BimoraCard(
+      shadowOffset: 3,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Potongan ${chunk.urutan}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${formatMMSS(chunk.durasiDetik)} · ${formatBytesReadable(chunk.ukuranBytes)} · mulai ${formatMMSS(chunk.offsetMulaiDetik)}',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
+                ),
+              ),
+              BimoraTagBadge(label: badgeLabel, backgroundColor: badgeColor),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              BimoraButton(
+                label: localExists ? 'Putar' : 'Putar dari Drive',
+                icon: Icons.play_arrow,
+                color: BimoraColors.white,
+                foregroundColor: BimoraColors.ink,
+                compact: true,
+                onPressed: (!localExists && !chunk.isBackedUp) || busy
+                    ? null
+                    : onPlay,
+              ),
+              if (!chunk.isBackedUp)
+                BimoraButton(
+                  label: chunk.backupStatus == ChunkBackupStatus.gagal
+                      ? 'Ulang Cadangan'
+                      : 'Cadangkan',
+                  icon: Icons.cloud_upload_outlined,
+                  compact: true,
+                  loading: isUploading,
+                  onPressed: busy ? null : onBackup,
+                )
+              else if (localExists)
+                BimoraButton(
+                  label: 'Hapus Lokal',
+                  icon: Icons.cleaning_services_outlined,
+                  color: BimoraColors.lemon,
+                  foregroundColor: BimoraColors.ink,
+                  compact: true,
+                  onPressed: busy ? null : onFreeLocal,
+                ),
+              BimoraButton(
+                label: 'Hapus',
+                icon: Icons.delete_outline,
+                color: BimoraColors.coral,
+                foregroundColor: BimoraColors.ink,
+                compact: true,
+                onPressed: busy ? null : onDelete,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -14,6 +14,7 @@ abstract class SessionRepository {
     String revisionId,
   );
   Future<void> deleteSession(String uid, String sessionId);
+  Future<int> deleteAllSessionsForUser(String uid);
 }
 
 class FirestoreSessionRepository implements SessionRepository {
@@ -66,6 +67,25 @@ class FirestoreSessionRepository implements SessionRepository {
   @override
   Future<void> deleteSession(String uid, String sessionId) {
     return _sessionsRef(uid).doc(sessionId).delete();
+  }
+
+  @override
+  Future<int> deleteAllSessionsForUser(String uid) async {
+    final snap = await _sessionsRef(uid).get();
+    final docs = snap.docs;
+    if (docs.isEmpty) return 0;
+
+    // Firestore limits write batches to 500 operations; use 400 for safety.
+    const batchSize = 400;
+    for (var i = 0; i < docs.length; i += batchSize) {
+      final end = (i + batchSize < docs.length) ? i + batchSize : docs.length;
+      final batch = _db.batch();
+      for (final doc in docs.sublist(i, end)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+    return docs.length;
   }
 }
 

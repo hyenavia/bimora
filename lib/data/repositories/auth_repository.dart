@@ -44,6 +44,8 @@ abstract class AuthRepository {
   Future<void> sendEmailVerification();
   Future<bool> reloadAndCheckEmailVerified();
   Future<void> sendPasswordResetEmail(String email);
+  Future<void> reauthenticateWithPassword(String password);
+  Future<void> deleteCurrentUser();
   Future<void> signOut();
 }
 
@@ -125,6 +127,35 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> reauthenticateWithPassword(String password) async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null || email.isEmpty) {
+      throw const AuthFailure('Sesi login tidak ditemukan. Silakan masuk ulang.');
+    }
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(mapFirebaseAuthError(e.code));
+    }
+  }
+
+  @override
+  Future<void> deleteCurrentUser() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(mapFirebaseAuthError(e.code));
+    }
+  }
+
+  @override
   Future<void> signOut() => _auth.signOut();
 }
 
@@ -137,6 +168,8 @@ String mapFirebaseAuthError(String code) {
     'email-already-in-use' => 'Email ini sudah terdaftar. Silakan masuk.',
     'weak-password' => 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.',
     'too-many-requests' => 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
+    'requires-recent-login' =>
+      'Demi keamanan, masukkan ulang kata sandi sebelum menghapus akun.',
     'network-request-failed' => 'Koneksi internet bermasalah. Periksa jaringan kamu.',
     _ => 'Terjadi galat autentikasi ($code). Coba lagi.',
   };

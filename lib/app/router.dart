@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../data/repositories/session_repository.dart';
 import '../features/auth/auth_screen.dart';
 import '../features/auth/verify_email_screen.dart';
+import '../features/backup/mobile_settings_content.dart';
 import '../features/recording/mobile_session_detail_screen.dart';
 import '../features/recording/recorder_screen.dart';
 import '../features/sessions/home_screen.dart';
@@ -32,7 +33,10 @@ final mobileRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/',
-        builder: (_, _) => const HomeScreen(isWebReader: false),
+        builder: (_, _) => const HomeScreen(
+          isWebReader: false,
+          mobileSettingsContent: MobileSettingsContent(),
+        ),
       ),
       GoRoute(
         path: '/session/new',

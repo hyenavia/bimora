@@ -9,6 +9,9 @@ import 'package:bimora/data/local/audio_chunk_db.dart';
 import 'package:bimora/data/models/guidance_session.dart';
 import 'package:bimora/data/repositories/auth_repository.dart';
 import 'package:bimora/data/repositories/session_repository.dart';
+import 'package:bimora/features/backup/drive_backup_service.dart';
+import 'package:bimora/features/transcription/ai_prompts.dart';
+import 'package:bimora/features/transcription/gemini_ai_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +57,19 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {}
+
+  @override
+  Future<void> reauthenticateWithPassword(String password) async {
+    if (password != 'secret123') {
+      throw const AuthFailure('Email atau kata sandi salah.');
+    }
+  }
+
+  @override
+  Future<void> deleteCurrentUser() async {
+    _user = null;
+    _controller.add(null);
+  }
 
   @override
   Future<void> signOut() async {
@@ -117,6 +133,14 @@ class _FakeSessionRepository implements SessionRepository {
     _sessions.removeWhere((s) => s.id == sessionId);
     _emit();
   }
+
+  @override
+  Future<int> deleteAllSessionsForUser(String uid) async {
+    final count = _sessions.length;
+    _sessions.clear();
+    _emit();
+    return count;
+  }
 }
 
 class _FakeAudioChunkRepository implements AudioChunkRepository {
@@ -179,6 +203,65 @@ class _FakeAudioChunkRepository implements AudioChunkRepository {
     _chunks.removeWhere((c) => c.sessionId == sessionId);
     _changes.add(null);
   }
+
+  @override
+  Future<void> deleteAllChunks({bool deleteLocalFiles = true}) async {
+    _chunks.clear();
+    _changes.add(null);
+  }
+}
+
+class _FakeGeminiAiService implements GeminiAiService {
+  @override
+  String get activeTranscriptionModel => 'gemini-3.5-flash-lite';
+
+  @override
+  String get activeSummaryModel => 'gemini-3.5-flash-lite';
+
+  @override
+  Future<String> transcribeChunk(LocalAudioChunk chunk) async =>
+      '[00:00] Pembicara: Tes.';
+
+  @override
+  Future<GeneratedSummaryResult> summarizeTranscript({
+    required String transcript,
+    required String topik,
+    String dosen = '',
+    String bab = '',
+  }) async =>
+      const GeneratedSummaryResult(summary: SessionSummary(), revisions: []);
+}
+
+class _FakeDriveBackupService implements DriveBackupService {
+  @override
+  String? get connectedEmail => null;
+
+  @override
+  Future<String?> tryRestoreSession() async => null;
+
+  @override
+  Future<String> connect() async => 'pengguna@gmail.com';
+
+  @override
+  Future<void> disconnect() async {}
+
+  @override
+  Future<DriveUploadResult> uploadChunkResumable({
+    required GuidanceSession session,
+    required LocalAudioChunk chunk,
+  }) async {
+    return DriveUploadResult(
+      fileId: 'drv_${chunk.urutan}',
+      fileName: buildDriveFileName(session, chunk),
+      uploadedBytes: chunk.ukuranBytes,
+    );
+  }
+
+  @override
+  Future<void> downloadFile({
+    required String driveFileId,
+    required String targetPath,
+  }) async {}
 }
 
 GuidanceSession _buildTestSession() {
@@ -216,6 +299,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(authRepo),
           sessionRepositoryProvider.overrideWithValue(sessionRepo),
           audioChunkRepositoryProvider.overrideWithValue(chunkRepo),
+          driveBackupServiceProvider.overrideWithValue(_FakeDriveBackupService()),
         ],
         child: BimoraApp(routerProvider: mobileRouterProvider),
       ),
@@ -255,6 +339,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(authRepo),
           sessionRepositoryProvider.overrideWithValue(sessionRepo),
           audioChunkRepositoryProvider.overrideWithValue(chunkRepo),
+          driveBackupServiceProvider.overrideWithValue(_FakeDriveBackupService()),
         ],
         child: BimoraApp(routerProvider: mobileRouterProvider),
       ),
@@ -329,5 +414,58 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
     expect(find.text('1 dari 1 tindak lanjut selesai'), findsOneWidget);
+  });
+
+  testWidgets('delete account requires valid password then wipes sessions and returns to auth', (tester) async {
+    final authRepo = _FakeAuthRepository(
+      const AuthUser(uid: 'u1', email: 'pengguna@email.com', emailVerified: true),
+    );
+    final sessionRepo = _FakeSessionRepository([_buildTestSession()]);
+    final chunkRepo = _FakeAudioChunkRepository(const []);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo),
+          sessionRepositoryProvider.overrideWithValue(sessionRepo),
+          audioChunkRepositoryProvider.overrideWithValue(chunkRepo),
+          driveBackupServiceProvider.overrideWithValue(_FakeDriveBackupService()),
+          geminiAiServiceProvider.overrideWithValue(_FakeGeminiAiService()),
+        ],
+        child: BimoraApp(routerProvider: mobileRouterProvider),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Navigate to Pengaturan tab
+    await tester.tap(find.text(BimoraStrings.navSettings));
+    await tester.pumpAndSettle();
+
+    // Scroll to Delete Account button and open dialog
+    final deleteBtn = find.byKey(const Key('delete_account_button'));
+    await tester.scrollUntilVisible(deleteBtn, 250);
+    await tester.tap(deleteBtn);
+    await tester.pumpAndSettle();
+
+    // Wrong password shows error and keeps account
+    await tester.enterText(
+      find.byKey(const Key('delete_account_password_field')),
+      'salah',
+    );
+    await tester.tap(find.byKey(const Key('confirm_delete_account_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Email atau kata sandi salah.'), findsOneWidget);
+    expect(authRepo.currentUser, isNotNull);
+
+    // Correct password wipes sessions and returns to login screen
+    await tester.enterText(
+      find.byKey(const Key('delete_account_password_field')),
+      'secret123',
+    );
+    await tester.tap(find.byKey(const Key('confirm_delete_account_button')));
+    await tester.pumpAndSettle();
+
+    expect(authRepo.currentUser, isNull);
+    expect(find.text(BimoraStrings.loginTitle), findsOneWidget);
   });
 }

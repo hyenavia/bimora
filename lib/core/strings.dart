@@ -87,5 +87,5 @@ class BimoraStrings {
   static const emailVerifiedBadge = 'EMAIL TERVERIFIKASI';
   static const emailUnverifiedBadge = 'BELUM TERVERIFIKASI';
   static const firebasePrivacyNote =
-      'Data catatan disimpan di akun Firebase milikmu sendiri. Cadangan audio ke Google Drive akan tersedia di tahap berikutnya.';
+      'Data catatan disimpan di akun Firebase milikmu sendiri. Cadangan audio dikelola secara manual ke folder Bimora/ di Google Drive.';
 }
