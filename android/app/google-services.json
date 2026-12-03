@@ -12,7 +12,20 @@
           "package_name": "com.hyenavia.bimora"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "320932760940-ljq2t8br3ahbp4sj9nmo94kfqeuhsmsa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hyenavia.bimora",
+            "certificate_hash": "8845810314c6e697c281396da16c87e87d7f9146"
+          }
+        },
+        {
+          "client_id": "320932760940-jkkt4ftcbie1boa128ccmkf74p7kdl1d.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAEL5iFGEthoVn5J84DK8l7qiO4cnsGdFg"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "320932760940-jkkt4ftcbie1boa128ccmkf74p7kdl1d.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
