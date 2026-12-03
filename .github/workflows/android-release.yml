@@ -82,19 +82,24 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           if [ "$TAG" = "latest" ]; then
-            echo "body=Auto-build dari branch main (${GITHUB_SHA::7})." >> "$GITHUB_OUTPUT"
+            echo "body=Auto-build dari branch main (${GITHUB_SHA::7}). Pilih \`bimora-arm64-latest.apk\` untuk sebagian besar HP Android (64-bit), atau \`bimora-armv7-latest.apk\` untuk perangkat 32-bit lawas." >> "$GITHUB_OUTPUT"
           else
             echo "body=" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build signed Android Release APK
-        run: flutter build apk --release
+      - name: Build signed Android Release APKs (split per ABI)
+        run: |
+          flutter build apk --release \
+            --split-per-abi \
+            --target-platform android-arm64,android-arm \
+            --split-debug-info=build/app/outputs/symbols
 
-      - name: Prepare APK filename
+      - name: Prepare APK filenames
         shell: bash
         run: |
           TAG="${{ steps.tag_info.outputs.tag }}"
-          cp build/app/outputs/flutter-apk/app-release.apk "bimora-${TAG}.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "bimora-arm64-${TAG}.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "bimora-armv7-${TAG}.apk"
 
       - name: Update rolling latest tag
         if: steps.tag_info.outputs.tag == 'latest'
@@ -102,6 +107,14 @@ jobs:
         run: |
           git tag -f latest
           git push -f origin latest
+
+      - name: Remove legacy universal APK asset on latest release
+        if: steps.tag_info.outputs.tag == 'latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete-asset latest bimora-latest.apk -y || true
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -111,4 +124,6 @@ jobs:
           body: ${{ steps.tag_info.outputs.body }}
           generate_release_notes: true
           make_latest: true
-          files: bimora-${{ steps.tag_info.outputs.tag }}.apk
+          files: |
+            bimora-arm64-${{ steps.tag_info.outputs.tag }}.apk
+            bimora-armv7-${{ steps.tag_info.outputs.tag }}.apk

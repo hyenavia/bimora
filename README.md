@@ -27,13 +27,15 @@ flutter analyze
 flutter test
 ```
 
-## Deploy Web Pembaca ke GitHub Pages
+## Deploy Landing Page & Web Pembaca ke GitHub Pages
 
 Workflow CI/CD tersedia di `.github/workflows/web.yml`.
 
 1. Di GitHub: buka **Settings -> Pages -> Build and deployment -> Source**, pilih **GitHub Actions**.
 2. Di Firebase Console (`bimora-87f9d`): buka **Authentication -> Settings -> Authorized domains**, tambahkan `<username>.github.io`.
-3. Push ke branch `main`; workflow otomatis menjalankan analisis, tes, dan deploy ke `https://<username>.github.io/<nama-repo>/`.
+3. Push ke branch `main`; workflow otomatis menjalankan analisis, tes, dan deploy:
+   - Landing page showcase & unduh APK: `https://<username>.github.io/<nama-repo>/`
+   - Web Pembaca: `https://<username>.github.io/<nama-repo>/app/`
 
 ## Build Rilis Android (APK / AAB)
 

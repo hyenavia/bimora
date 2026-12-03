@@ -1,4 +1,4 @@
-name: Deploy Web Pembaca to GitHub Pages
+name: Deploy Landing Page & Web Pembaca to GitHub Pages
 
 on:
   push:
@@ -39,23 +39,33 @@ jobs:
       - name: Run unit and widget tests
         run: flutter test
 
-      - name: Compute GitHub Pages base href
+      - name: Compute GitHub Pages base href for Web Pembaca
         id: pages_href
         shell: bash
         run: |
           REPO_NAME="${{ github.event.repository.name }}"
           if [[ "$REPO_NAME" == *.github.io ]]; then
-            echo "base_href=/" >> "$GITHUB_OUTPUT"
+            echo "app_base_href=/app/" >> "$GITHUB_OUTPUT"
           else
-            echo "base_href=/$REPO_NAME/" >> "$GITHUB_OUTPUT"
+            echo "app_base_href=/$REPO_NAME/app/" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build Flutter Web Pembaca (main_web.dart)
         run: |
           flutter build web --release \
             --target lib/main_web.dart \
-            --base-href "${{ steps.pages_href.outputs.base_href }}"
-          touch build/web/.nojekyll
+            --base-href "${{ steps.pages_href.outputs.app_base_href }}"
+
+      - name: Assemble GitHub Pages site (Landing Page + Web Pembaca)
+        shell: bash
+        run: |
+          rm -rf dist-pages
+          mkdir -p dist-pages/app
+          cp -r landing/. dist-pages/
+          cp web/favicon.png dist-pages/favicon.png
+          cp web/icons/Icon-512.png dist-pages/icon-512.png
+          cp -r build/web/. dist-pages/app/
+          touch dist-pages/.nojekyll
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
@@ -65,7 +75,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: dist-pages
 
   deploy:
     if: github.event_name != 'pull_request'

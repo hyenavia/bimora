@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bimora — Pencatat &amp; Perangkum Audio Universal</title>
+  <meta name="description" content="Rekam, transkrip, dan rangkum percakapan menjadi catatan rapi di HP Android dan Web Pembaca di laptop.">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bimora — Pencatat &amp; Perangkum Audio Universal">
+  <meta property="og:description" content="Rekam rapat, kuliah, diskusi, hingga bimbingan—ubah menjadi transkrip, rangkuman terstruktur, dan daftar tindak lanjut di HP dan laptop.">
+  <meta property="og:image" content="./icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #20202A;
+      --midnight: #252943;
+      --purple: #7779C9;
+      --purple-deep: #5F61B2;
+      --lavender: #B8B9EA;
+      --lavender-mist: #E9E8F5;
+      --ivory: #FAF9F6;
+      --white: #FFFFFF;
+      --lemon: #F5E98B;
+      --mint: #B8E2CC;
+      --coral: #F2A7A0;
+      --text-secondary: #555568;
+
+      --border-w: 2px;
+      --border-strong: 3px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+
+      --shadow-card: 4px 4px 0 var(--ink);
+      --shadow-btn: 3px 3px 0 var(--ink);
+      --shadow-btn-hover: 4px 4px 0 var(--ink);
+      --shadow-btn-active: 1px 1px 0 var(--ink);
+      --shadow-float: 6px 6px 0 var(--ink);
+
+      --container-max: 1120px;
+      --gutter: clamp(16px, 4vw, 32px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--ivory);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--ivory);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: clip;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 200;
+      padding: 10px 16px;
+      background: var(--lemon);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.875rem;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-btn);
+      text-decoration: none;
+    }
+
+    :where(a:any-link, button, summary, input):focus-visible {
+      outline: 3px solid var(--purple);
+      outline-offset: 3px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-block-size: 46px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 800;
+      line-height: 1.2;
+      text-decoration: none;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-btn);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-btn-hover);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-btn-active);
+    }
+
+    .btn-primary {
+      background: var(--midnight);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: #1B1E34;
+    }
+
+    .btn-purple {
+      background: var(--purple);
+      color: var(--white);
+    }
+
+    .btn-purple:hover {
+      background: var(--purple-deep);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--lavender-mist);
+    }
+
+    .btn-sm {
+      min-block-size: 40px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-sm);
+      background: var(--lavender-mist);
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .badge-mint { background: var(--mint); }
+    .badge-lemon { background: var(--lemon); }
+    .badge-coral { background: var(--coral); }
+    .badge-lavender { background: var(--lavender); }
+    .badge-white { background: var(--white); }
+    .badge-purple { background: var(--purple); color: var(--white); }
+
+    .card {
+      background: var(--white);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--ivory) 94%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: var(--border-w) solid var(--ink);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-block-size: 70px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    .main-nav ul {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .main-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 40px;
+      padding: 6px 12px;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .main-nav a:hover {
+      background: var(--lavender-mist);
+      border-color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      background: var(--white);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-btn);
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: var(--border-w) solid var(--ink);
+      background: var(--ivory);
+      padding: 16px var(--gutter) 20px;
+    }
+
+    .mobile-drawer[data-open="true"] {
+      display: block;
+    }
+
+    .mobile-drawer ul {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .mobile-drawer a.drawer-link {
+      display: flex;
+      align-items: center;
+      min-block-size: 44px;
+      padding: 8px 12px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: var(--radius-md);
+    }
+
+    .mobile-drawer a.drawer-link:hover {
+      background: var(--lavender-mist);
+    }
+
+    .mobile-drawer-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: clamp(40px, 6vw, 72px) clamp(52px, 7vw, 84px);
+      background-image:
+        radial-gradient(color-mix(in srgb, var(--ink) 10%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border-bottom: var(--border-w) solid var(--ink);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: clamp(32px, 5vw, 56px);
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 20px;
+      justify-items: start;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.15rem, 4.3vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--midnight);
+    }
+
+    .hero h1 .highlight {
+      display: inline-block;
+      background: var(--lemon);
+      padding: 0 8px 2px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: 3px 3px 0 var(--ink);
+      margin-top: 4px;
+    }
+
+    .hero-lead {
+      margin: 0;
+      font-size: clamp(1rem, 1.4vw, 1.125rem);
+      color: var(--text-secondary);
+      max-width: 52ch;
+      font-weight: 500;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .hero-release-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .hero-release-note a {
+      color: var(--midnight);
+      font-weight: 800;
+      text-underline-offset: 3px;
+    }
+
+    .hero-release-note a:hover {
+      color: var(--purple-deep);
+    }
+
+    .dot-sep {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ink);
+      opacity: 0.35;
+    }
+
+    /* Interactive Phone Showcase */
+    .phone-stage {
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+    }
+
+    .screen-switcher {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      background: var(--white);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .switcher-btn {
+      min-block-size: 36px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .switcher-btn[aria-selected="true"] {
+      background: var(--lavender);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .switcher-btn:hover:not([aria-selected="true"]) {
+      background: var(--lavender-mist);
+      color: var(--ink);
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 368px;
+      background: var(--midnight);
+      border: var(--border-strong) solid var(--ink);
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+
+    .phone-screen {
+      background: var(--ivory);
+      border: var(--border-w) solid var(--ink);
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 492px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .phone-appbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px 10px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--ivory);
+    }
+
+    .phone-appbar-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--midnight);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .phone-body {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .phone-panel[hidden] {
+      display: none;
+    }
+
+    .mini-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--lemon);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .mini-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .mini-chip {
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--white);
+      white-space: nowrap;
+    }
+
+    .mini-chip.active {
+      background: var(--midnight);
+      color: var(--white);
+    }
+
+    .mini-session-card {
+      padding: 11px 12px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink);
+      display: grid;
+      gap: 6px;
+    }
+
+    .mini-session-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .mini-session-meta {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .mini-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mini-badge {
+      padding: 2px 7px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .phone-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 2px solid var(--ink);
+      background: var(--white);
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .phone-bottom-nav span.active {
+      color: var(--purple-deep);
+    }
+
+    /* Recorder preview */
+    .rec-center {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 18px 8px 8px;
+    }
+
+    .rec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      background: var(--coral);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .rec-pill[data-running="true"] .rec-dot {
+        animation: rec-blink 1.4s ease-in-out infinite;
+      }
+      @keyframes rec-blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.25; }
+      }
+    }
+
+    .rec-timer {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--midnight);
+      line-height: 1;
+    }
+
+    .rec-chunk-box {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--lavender-mist);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .rec-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .rec-hint {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 8px 10px;
+      width: 100%;
+    }
+
+    /* Summary preview */
+    .detail-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--lavender-mist);
+      padding: 4px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+    }
+
+    .detail-tab {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 6px;
+      border-radius: 5px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .detail-tab[aria-selected="true"] {
+      background: var(--white);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .ts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: var(--lavender-mist);
+      color: var(--midnight);
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .ts-btn:hover {
+      background: var(--lavender);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 1px;
+      accent-color: var(--purple);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-row input:checked + span {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .mini-player {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--midnight);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .mini-player-time {
+      background: var(--lemon);
+      color: var(--ink);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sections */
+    section.band {
+      padding-block: clamp(56px, 7vw, 88px);
+      border-bottom: var(--border-w) solid var(--ink);
+    }
+
+    section.band-tinted {
+      background: var(--lavender-mist);
+    }
+
+    section.band-white {
+      background: var(--white);
+    }
+
+    .section-head {
+      display: grid;
+      gap: 10px;
+      max-width: 640px;
+      margin-bottom: clamp(28px, 4vw, 44px);
+    }
+
+    .section-head .badge {
+      justify-self: start;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.65rem, 3vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--midnight);
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    /* 4-step workflow grid */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .step-card {
+      padding: 22px 20px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .step-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--midnight);
+      line-height: 1.3;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Features & Platforms */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .platform-card {
+      padding: 26px 24px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .platform-card .badge {
+      justify-self: start;
+    }
+
+    .platform-card h3 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--midnight);
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .feature-list li {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 0.93rem;
+      color: var(--ink);
+    }
+
+    .check-icon {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      background: var(--mint);
+      margin-top: 2px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    .feature-list strong {
+      font-weight: 800;
+    }
+
+    .browser-frame {
+      background: var(--ivory);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--midnight);
+      color: var(--white);
+      border-bottom: 2px solid var(--ink);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .browser-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+    }
+
+    .browser-url {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 3px 10px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.7rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .web-split {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      min-height: 250px;
+    }
+
+    .web-sidebar {
+      border-right: 2px solid var(--ink);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+      background: var(--ivory);
+    }
+
+    .web-list-item {
+      padding: 9px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--white);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .web-list-item.selected {
+      background: var(--lavender);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .web-detail {
+      padding: 14px;
+      background: var(--white);
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .web-detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Download Section */
+    .download-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .dl-card {
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .dl-card.recommended {
+      background: var(--white);
+      box-shadow: var(--shadow-float);
+    }
+
+    .dl-card-top {
+      display: grid;
+      gap: 10px;
+    }
+
+    .dl-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dl-card h3 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--midnight);
+    }
+
+    .dl-desc {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+    }
+
+    .dl-specs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .dl-specs code {
+      background: var(--lavender-mist);
+      color: var(--midnight);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .dl-btn-full {
+      width: 100%;
+    }
+
+    .install-guide {
+      margin-top: 22px;
+      padding: 20px 22px;
+      background: var(--lemon);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .install-guide h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .install-steps {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+      max-width: 820px;
+    }
+
+    .faq-item {
+      background: var(--white);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--midnight);
+      cursor: pointer;
+      min-block-size: 54px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::before {
+      content: "";
+      inline-size: 18px;
+      block-size: 18px;
+      flex-shrink: 0;
+      background-color: var(--ink);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+
+    .faq-item[open] > summary::before {
+      rotate: 0deg;
+    }
+
+    .faq-item summary:hover {
+      background: var(--lavender-mist);
+    }
+
+    .faq-item::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    .faq-item:not([open])::details-content {
+      block-size: 0;
+    }
+
+    .faq-answer {
+      padding: 0 20px 18px 50px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .faq-answer p {
+      margin: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-item summary::before {
+        transition: rotate 0.2s ease;
+      }
+      .faq-item::details-content {
+        transition: block-size 0.25s ease, content-visibility 0.25s ease;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--midnight);
+      color: var(--ivory);
+      padding-block: 40px 36px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      display: grid;
+      gap: 6px;
+    }
+
+    .footer-brand p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--lavender);
+      max-width: 44ch;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .footer-links a {
+      color: var(--white);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .footer-links a:hover {
+      border-bottom-color: var(--lemon);
+      color: var(--lemon);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .platform-grid,
+      .download-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .phone-stage {
+        margin-top: 8px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .main-nav,
+      .header-actions {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .web-split {
+        grid-template-columns: 1fr;
+      }
+
+      .web-sidebar {
+        border-right: 0;
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .hero-cta-group {
+        width: 100%;
+      }
+
+      .hero-cta-group .btn {
+        flex: 1 1 220px;
+      }
+
+      .faq-answer {
+        padding-left: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#konten-utama" class="skip-link visually-hidden">Lewati ke konten utama</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#" class="brand-link" aria-label="Bimora Beranda">
+        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="Bimora">
+          <g transform="translate(0 8) scale(1.05)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 27 C18 20 24 16 31 18 L48 23 L48 66 L30 60 C23 58 18 61 18 68 Z" fill="none" stroke="#7779C9" stroke-width="6"/>
+            <path d="M82 27 C82 20 76 16 69 18 L52 23 L52 66 L70 60 C77 58 82 61 82 68 Z" fill="none" stroke="#7779C9" stroke-width="6"/>
+            <path d="M50 28 L50 68" fill="none" stroke="#B8B9EA" stroke-width="4"/>
+            <path d="M29 47 C38 47 42 43 49 38 C57 32 64 31 72 33" fill="none" stroke="#252943" stroke-width="5"/>
+            <path d="M65 25 L73 33 L65 41" fill="none" stroke="#252943" stroke-width="5"/>
+            <circle cx="76" cy="69" r="12" fill="#7779C9" stroke="#FAF9F6" stroke-width="3"/>
+            <path d="M70.5 69 L74.5 73 L82 64.5" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+          </g>
+          <text x="118" y="82" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-3" fill="#252943">bimora<tspan fill="#7779C9">.</tspan></text>
+        </svg>
+      </a>
+
+      <nav class="main-nav" aria-label="Utama">
+        <ul>
+          <li><a href="#alur">Alur Kerja</a></li>
+          <li><a href="#platform">Android &amp; Web</a></li>
+          <li><a href="#unduh">Unduh APK</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="./app/" class="btn btn-secondary btn-sm">Web Pembaca</a>
+        <a href="#unduh" class="btn btn-primary btn-sm">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Unduh APK
+        </a>
+      </div>
+
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Buka menu navigasi">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#20202A" stroke-width="2.5" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer" data-open="false">
+      <ul>
+        <li><a class="drawer-link" href="#alur">Alur Kerja</a></li>
+        <li><a class="drawer-link" href="#platform">Android &amp; Web</a></li>
+        <li><a class="drawer-link" href="#unduh">Unduh APK</a></li>
+        <li><a class="drawer-link" href="#faq">FAQ</a></li>
+      </ul>
+      <div class="mobile-drawer-actions">
+        <a href="#unduh" class="btn btn-primary">Unduh APK Android</a>
+        <a href="./app/" class="btn btn-secondary">Buka Web Pembaca</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-meta-row">
+            <span class="badge badge-mint">Android 8.0+</span>
+            <span class="badge badge-lavender">Web Pembaca</span>
+            <span class="badge badge-white" id="hero-version-badge">Rilis Terbaru · arm64-v8a</span>
+          </div>
+
+          <h1 id="konten-utama" tabindex="-1">
+            Rekam percakapan, dapat <span class="highlight">catatan rapi.</span>
+          </h1>
+
+          <p class="hero-lead">
+            Bimora merekam rapat, kuliah, diskusi, wawancara, hingga bimbingan—lalu mengubahnya menjadi transkrip, rangkuman terstruktur, dan daftar tindak lanjut yang tersinkron di HP dan laptop.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="https://github.com/hyenavia/bimora/releases/download/latest/bimora-arm64-latest.apk" class="btn btn-primary" id="hero-apk-btn">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Unduh APK Android
+            </a>
+            <a href="./app/" class="btn btn-secondary">
+              Buka Web Pembaca
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+
+          <div class="hero-release-note">
+            <span id="hero-size-note">Versi 64-bit (arm64-v8a) · Rilis terbaru dari GitHub</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <a href="#unduh">Butuh versi 32-bit (armeabi-v7a)?</a>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="screen-switcher" role="tablist" aria-label="Pilih tampilan aplikasi Bimora">
+            <button type="button" class="switcher-btn" role="tab" aria-selected="true" aria-controls="panel-beranda" id="tab-beranda">Beranda</button>
+            <button type="button" class="switcher-btn" role="tab" aria-selected="false" aria-controls="panel-perekam" id="tab-perekam">Perekam</button>
+            <button type="button" class="switcher-btn" role="tab" aria-selected="false" aria-controls="panel-detail" id="tab-detail">Ringkasan</button>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-statusbar" aria-hidden="true">
+                <span>09:41</span>
+                <span>5G · 88%</span>
+              </div>
+
+              <div id="panel-beranda" class="phone-panel" role="tabpanel" aria-labelledby="tab-beranda">
+                <div class="phone-appbar">
+                  <span class="phone-appbar-title">bimora<span style="color:#7779C9">.</span></span>
+                  <span class="mini-badge" style="background: var(--mint);">Drive Tersambung</span>
+                </div>
+                <div class="phone-body">
+                  <div class="mini-banner">
+                    <span>3 Tindak Lanjut Belum Selesai</span>
+                    <span>Lihat →</span>
+                  </div>
+
+                  <div class="mini-chips" aria-hidden="true">
+                    <span class="mini-chip active">Semua</span>
+                    <span class="mini-chip">Rapat Tim</span>
+                    <span class="mini-chip">Bimbingan</span>
+                    <span class="mini-chip">Kuliah</span>
+                  </div>
+
+                  <article class="mini-session-card">
+                    <div class="mini-session-title">Bimbingan Bab 3 — Metodologi &amp; Validasi</div>
+                    <div class="mini-session-meta">Dr. Hendra · 3 Des 2026 · 48 mnt</div>
+                    <div class="mini-badge-row">
+                      <span class="mini-badge" style="background:var(--mint)">Selesai</span>
+                      <span class="mini-badge" style="background:var(--lemon)">2 Tindak Lanjut</span>
+                      <span class="mini-badge" style="background:var(--lavender-mist)">Tercadang</span>
+                    </div>
+                  </article>
+
+                  <article class="mini-session-card">
+                    <div class="mini-session-title">Sinkronisasi Desain &amp; Rilis v1.0</div>
+                    <div class="mini-session-meta">Tim Produk · 1 Des 2026 · 27 mnt</div>
+                    <div class="mini-badge-row">
+                      <span class="mini-badge" style="background:var(--mint)">Selesai</span>
+                      <span class="mini-badge" style="background:var(--lemon)">1 Tindak Lanjut</span>
+                    </div>
+                  </article>
+
+                  <article class="mini-session-card">
+                    <div class="mini-session-title">Wawancara Narasumber Lapangan #2</div>
+                    <div class="mini-session-meta">Riset Pengguna · 29 Nov 2026 · 19 mnt</div>
+                    <div class="mini-badge-row">
+                      <span class="mini-badge" style="background:var(--lavender)">Ditranskripsi</span>
+                      <span class="mini-badge" style="background:var(--lemon)">Belum Dicadangkan</span>
+                    </div>
+                  </article>
+                </div>
+                <div class="phone-bottom-nav" aria-hidden="true">
+                  <span class="active">Beranda</span>
+                  <span>Tindak Lanjut</span>
+                  <span>Pengaturan</span>
+                </div>
+              </div>
+
+              <div id="panel-perekam" class="phone-panel" role="tabpanel" aria-labelledby="tab-perekam" hidden>
+                <div class="phone-appbar">
+                  <span class="phone-appbar-title">← Perekam Audio</span>
+                  <span class="mini-badge" style="background: var(--lavender-mist);">AAC 40 kbps</span>
+                </div>
+                <div class="phone-body">
+                  <div class="rec-center">
+                    <div class="rec-pill" id="rec-pill" data-running="true">
+                      <span class="rec-dot" aria-hidden="true"></span>
+                      <span id="rec-status-text">MEREKAM</span>
+                    </div>
+                    <div class="rec-timer" id="rec-timer">32:14</div>
+                    <div class="rec-chunk-box">
+                      <span>Potongan ke-4</span>
+                      <span id="rec-chunk-time">02:14 / 10:00 · ~0.7 MB</span>
+                    </div>
+                    <div class="rec-controls">
+                      <button type="button" class="btn btn-secondary btn-sm" id="rec-toggle-btn">Jeda</button>
+                      <button type="button" class="btn btn-purple btn-sm" id="rec-done-btn">Selesai</button>
+                    </div>
+                    <div class="rec-hint">
+                      Layar boleh dikunci. Perekaman tetap berjalan di latar dengan pemotongan otomatis tiap 10 menit.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="panel-detail" class="phone-panel" role="tabpanel" aria-labelledby="tab-detail" hidden>
+                <div class="phone-appbar">
+                  <span class="phone-appbar-title">← Bimbingan Bab 3</span>
+                  <button type="button" class="mini-badge" id="copy-md-demo" style="background: var(--white); cursor: pointer;">Salin MD</button>
+                </div>
+                <div class="phone-body">
+                  <div class="detail-tabs" role="tablist" aria-label="Tab detail catatan">
+                    <button type="button" class="detail-tab" role="tab" aria-selected="true" data-subtab="ringkasan">Ringkasan</button>
+                    <button type="button" class="detail-tab" role="tab" aria-selected="false" data-subtab="tindak">Tindak Lanjut</button>
+                    <button type="button" class="detail-tab" role="tab" aria-selected="false" data-subtab="transkrip">Transkrip</button>
+                  </div>
+
+                  <div id="subtab-ringkasan" class="mini-session-card">
+                    <div class="mini-session-title">Ringkasan Singkat</div>
+                    <div class="mini-session-meta" style="color: var(--ink);">
+                      Dataset penelitian difokuskan ke periode 2023–2025 agar sampel seragam. Perlu penambahan diagram alur sistem di Subbab 3.2 sebelum sidang proposal.
+                    </div>
+                    <div style="display:grid; gap:6px; margin-top:4px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.74rem; font-weight:700;">
+                        <span>• Validasi narasumber kedua</span>
+                        <button type="button" class="ts-btn" data-seek="04:12">▶ 04:12</button>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.74rem; font-weight:700;">
+                        <span>• Batas periode dataset 2023–2025</span>
+                        <button type="button" class="ts-btn" data-seek="13:05">▶ 13:05</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="subtab-tindak" class="mini-session-card" hidden>
+                    <div class="mini-session-title">Daftar Tindak Lanjut</div>
+                    <label class="check-row">
+                      <input type="checkbox">
+                      <span>Tambahkan diagram alur sistem di Subbab 3.2 <button type="button" class="ts-btn" data-seek="15:10">▶ 15:10</button></span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox" checked>
+                      <span>Rapikan tabel perbandingan metode evaluasi</span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox">
+                      <span>Konfirmasi jadwal uji lapangan minggu depan</span>
+                    </label>
+                  </div>
+
+                  <div id="subtab-transkrip" class="mini-session-card" hidden>
+                    <div class="mini-session-title">Cuplikan Transkrip</div>
+                    <div style="font-size:0.73rem; display:grid; gap:6px;">
+                      <div>
+                        <button type="button" class="ts-btn" data-seek="13:05">▶ 13:05</button>
+                        <strong>Pembicara 1:</strong> Untuk dataset, cukup ambil 2023 sampai 2025 saja supaya evaluasinya konsisten.
+                      </div>
+                      <div>
+                        <button type="button" class="ts-btn" data-seek="13:24">▶ 13:24</button>
+                        <strong>Pembicara 2:</strong> Baik, bagian <mark style="background:var(--lemon); padding:0 3px; border-radius:3px;">[tidak jelas]</mark> di tabel 3 akan saya periksa ulang.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mini-player" aria-live="polite">
+                    <span id="player-label">Siap memutar audio sesi</span>
+                    <span class="mini-player-time" id="player-time">00:00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-white" id="alur">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="badge badge-lavender">Alur Kerja</span>
+          <h2>Dari rekaman panjang sampai daftar tindakan dalam 4 tahap</h2>
+          <p>Dirancang agar rekaman 1 jam tidak gagal di tengah jalan—setiap potongan aman di perangkat dan bisa diulang satuan.</p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="card step-card">
+            <span class="step-num" style="background: var(--coral);">01</span>
+            <h3>Rekam di latar atau impor</h3>
+            <p>Rekam dalam format AAC mono 40 kbps dengan pemotongan otomatis tiap 10 menit (~3 MB), tetap berjalan saat layar HP terkunci. Atau impor file dari perekam bawaan.</p>
+          </li>
+          <li class="card step-card">
+            <span class="step-num" style="background: var(--lavender);">02</span>
+            <h3>Transkripsi &amp; koreksi</h3>
+            <p>Tiap potongan ditranskripsikan lewat Gemini AI. Istilah teknis tetap utuh, bagian <code>[tidak jelas]</code> disorot, dan kamu bisa memutar audio tepat di detiknya.</p>
+          </li>
+          <li class="card step-card">
+            <span class="step-num" style="background: var(--lemon);">03</span>
+            <h3>Rangkuman bertanda waktu</h3>
+            <p>Transkrip terkoreksi dirangkum menjadi Ringkasan Singkat, Poin Bahasan, Keputusan, Pertanyaan Terbuka, dan Tindak Lanjut—lengkap dengan penanda waktu.</p>
+          </li>
+          <li class="card step-card">
+            <span class="step-num" style="background: var(--mint);">04</span>
+            <h3>Baca &amp; centang di laptop</h3>
+            <p>Catatan tersimpan ke cloud akunmu dan langsung tampil di Web Pembaca. Cari teks penuh, salin sebagai Markdown rapi, dan centang tindak lanjut yang selesai.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" id="platform">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="badge badge-mint">Dua Pendamping, Satu Akun</span>
+          <h2>Rekam praktis di HP, olah catatan leluasa di layar laptop</h2>
+          <p>Aplikasi Android fokus pada perekaman andal dan pemrosesan audio; Web Pembaca fokus pada membaca, menyalin, dan melacak progres di desktop.</p>
+        </div>
+
+        <div class="platform-grid">
+          <article class="card platform-card">
+            <span class="badge badge-purple">Aplikasi Android</span>
+            <h3>Lengkap untuk merekam &amp; memproses audio</h3>
+            <ul class="feature-list">
+              <li>
+                <span class="check-icon" aria-hidden="true">✓</span>
+                <div><strong>Foreground Service tahan layar mati:</strong> perekaman tetap aman selama diskusi panjang dengan notifikasi aktif.</div>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">✓</span>
+                <div><strong>Impor audio tanpa FFmpeg:</strong> file &gt; 12 MB otomatis dipotong per 10 menit memakai native Android <code>MediaExtractor</code>/<code>MediaMuxer</code>.</div>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">✓</span>
+                <div><strong>Putar langsung dari timestamp:</strong> ketuk poin ringkasan, transkrip, atau tindak lanjut untuk melompat ke detik yang tepat.</div>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">✓</span>
+                <div><strong>Cadangan ke Google Drive pribadi:</strong> unggah manual ke folder terlihat <code>Bimora/</code> (izin minimal <code>drive.file</code>) lalu hapus salinan lokal dengan aman.</div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="card platform-card" style="background: var(--lavender-mist);">
+            <span class="badge badge-white">Web Pembaca · Laptop</span>
+            <h3>Split-view rapi untuk menyusun dokumen</h3>
+            <p class="dl-desc">
+              Masuk dengan akun yang sama dari browser laptop—cari lintas catatan, salin format Markdown ke Word/Notion/LaTeX, dan centang tindak lanjut yang langsung sinkron ke HP.
+            </p>
+
+            <div class="browser-frame" aria-label="Pratinjau Web Pembaca Bimora">
+              <div class="browser-bar">
+                <div class="browser-dots" aria-hidden="true">
+                  <span style="background:var(--coral)"></span>
+                  <span style="background:var(--lemon)"></span>
+                  <span style="background:var(--mint)"></span>
+                </div>
+                <div class="browser-url">hyenavia.github.io/bimora/app/</div>
+              </div>
+              <div class="web-split">
+                <div class="web-sidebar">
+                  <div class="web-list-item selected">Bimbingan Bab 3 — Metodologi</div>
+                  <div class="web-list-item">Sinkronisasi Desain v1.0</div>
+                  <div class="web-list-item">Wawancara Lapangan #2</div>
+                </div>
+                <div class="web-detail">
+                  <div class="web-detail-top">
+                    <strong style="font-size:0.86rem; color:var(--midnight);">Bimbingan Bab 3</strong>
+                    <span class="mini-badge" style="background:var(--mint);">Salin Markdown</span>
+                  </div>
+                  <p style="margin:0; font-size:0.78rem; color:var(--text-secondary);">
+                    Keputusan: periode dataset dikunci 2023–2025. Diagram alur sistem ditambahkan sebelum revisi akhir.
+                  </p>
+                  <div style="display:grid; gap:5px; font-size:0.76rem; font-weight:700;">
+                    <label class="check-row"><input type="checkbox"><span>Tambahkan diagram alur di Subbab 3.2</span></label>
+                    <label class="check-row"><input type="checkbox" checked><span>Rapikan tabel perbandingan metode</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <a href="./app/" class="btn btn-secondary">
+                Buka Web Pembaca Sekarang
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-tinted" id="unduh">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="badge badge-white" id="release-meta-badge">GitHub Releases · Rilis Terbaru</span>
+          <h2>Unduh Bimora untuk Android</h2>
+          <p>File APK dipecah per arsitektur prosesor agar ukuran unduhan jauh lebih ringan dan hemat kuota.</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="card dl-card recommended">
+            <div class="dl-card-top">
+              <div class="dl-card-head">
+                <span class="badge badge-mint">Direkomendasikan</span>
+                <span class="badge badge-white" id="arm64-size">64-bit APK</span>
+              </div>
+              <h3>Android 64-bit (arm64-v8a)</h3>
+              <p class="dl-desc">
+                Cocok untuk hampir semua HP Android keluaran 2018 ke atas (Samsung, Xiaomi, Pixel, Oppo, Vivo, Realme, dan lainnya).
+              </p>
+              <div class="dl-specs">
+                <code id="arm64-filename">bimora-arm64-latest.apk</code>
+                <span>Android 8.0+ (API 26)</span>
+              </div>
+            </div>
+            <div>
+              <a href="https://github.com/hyenavia/bimora/releases/download/latest/bimora-arm64-latest.apk" class="btn btn-primary dl-btn-full" id="dl-arm64-link">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Unduh APK 64-bit (arm64-v8a)
+              </a>
+            </div>
+          </article>
+
+          <article class="card dl-card">
+            <div class="dl-card-top">
+              <div class="dl-card-head">
+                <span class="badge badge-lavender">Perangkat Lawas</span>
+                <span class="badge badge-white" id="armv7-size">32-bit APK</span>
+              </div>
+              <h3>Android 32-bit (armeabi-v7a)</h3>
+              <p class="dl-desc">
+                Pilih versi ini jika memakai HP Android 32-bit atau muncul pesan aplikasi tidak kompatibel saat memasang versi 64-bit.
+              </p>
+              <div class="dl-specs">
+                <code id="armv7-filename">bimora-armv7-latest.apk</code>
+                <span>Android 8.0+ (API 26)</span>
+              </div>
+            </div>
+            <div>
+              <a href="https://github.com/hyenavia/bimora/releases/download/latest/bimora-armv7-latest.apk" class="btn btn-secondary dl-btn-full" id="dl-armv7-link">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Unduh APK 32-bit (armeabi-v7a)
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <aside class="install-guide" aria-labelledby="install-heading">
+          <h3 id="install-heading">Cara memasang APK di Android</h3>
+          <ol class="install-steps">
+            <li>Unduh file <code id="install-filename">bimora-arm64-latest.apk</code> lewat tombol di atas.</li>
+            <li>Buka file APK dari notifikasi unduhan atau aplikasi File Manager. Jika diminta, aktifkan izin <strong>Instal aplikasi tidak dikenal</strong> untuk browser kamu.</li>
+            <li>Ketuk <strong>Instal</strong>, lalu masuk atau daftar dengan email agar catatan tersinkron dengan Web Pembaca.</li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band band-white" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="badge badge-lemon">Pertanyaan Umum</span>
+          <h2>Hal yang sering ditanyakan</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Mana file APK yang harus saya unduh — arm64-v8a atau armeabi-v7a?</summary>
+            <div class="faq-answer">
+              <p>Jika ragu, pilih <strong>arm64-v8a</strong>. Lebih dari 95% HP Android keluaran 2018 ke atas menggunakan arsitektur 64-bit. Hanya gunakan <code>armeabi-v7a</code> bila Android menampilkan peringatan paket tidak kompatibel.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Apakah perekaman berhenti saat layar HP mati atau dikunci?</summary>
+            <div class="faq-answer">
+              <p>Tidak. Bimora menjalankan <em>foreground service</em> dengan notifikasi aktif agar perekaman tetap berjalan di latar. Untuk HP dengan penghemat baterai agresif, tersedia pintasan pengaturan optimasi baterai di menu Pengaturan aplikasi.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Di mana rekaman audio dan catatan saya disimpan?</summary>
+            <div class="faq-answer">
+              <p>Teks transkrip, rangkuman, dan daftar tindak lanjut disimpan di akun Firestore milikmu sendiri (tidak bisa dibaca pengguna lain). File audio disimpan lokal di HP dan bisa dicadangkan manual ke folder <code>Bimora/</code> di Google Drive pribadimu.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Apakah saya bisa merekam langsung dari Web Pembaca di laptop?</summary>
+            <div class="faq-answer">
+              <p>Belum di v1. Web Pembaca dirancang khusus untuk membaca catatan di layar lebar, melakukan pencarian teks penuh, menyalin catatan ke Markdown, dan mencentang tindak lanjut selesai. Perekaman dan impor audio dilakukan lewat aplikasi Android.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="Bimora">
+          <g transform="translate(0 8) scale(1.05)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 27 C18 20 24 16 31 18 L48 23 L48 66 L30 60 C23 58 18 61 18 68 Z" fill="none" stroke="#B8B9EA" stroke-width="6"/>
+            <path d="M82 27 C82 20 76 16 69 18 L52 23 L52 66 L70 60 C77 58 82 61 82 68 Z" fill="none" stroke="#B8B9EA" stroke-width="6"/>
+            <path d="M50 28 L50 68" fill="none" stroke="#7779C9" stroke-width="4"/>
+            <path d="M29 47 C38 47 42 43 49 38 C57 32 64 31 72 33" fill="none" stroke="#FAF9F6" stroke-width="5"/>
+            <path d="M65 25 L73 33 L65 41" fill="none" stroke="#FAF9F6" stroke-width="5"/>
+            <circle cx="76" cy="69" r="12" fill="#7779C9" stroke="#252943" stroke-width="3"/>
+            <path d="M70.5 69 L74.5 73 L82 64.5" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+          </g>
+          <text x="118" y="82" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-3" fill="#FAF9F6">bimora<tspan fill="#F5E98B">.</tspan></text>
+        </svg>
+        <p>Pencatat &amp; perangkum audio universal untuk Android dan Web Pembaca.</p>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="./app/">Web Pembaca</a></li>
+        <li><a href="https://github.com/hyenavia/bimora/releases" target="_blank" rel="noopener">GitHub Releases</a></li>
+        <li><a href="https://github.com/hyenavia/bimora" target="_blank" rel="noopener">Repositori GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const drawer = document.getElementById('mobile-drawer');
+    menuBtn.addEventListener('click', () => {
+      const open = drawer.dataset.open === 'true';
+      drawer.dataset.open = String(!open);
+      menuBtn.setAttribute('aria-expanded', String(!open));
+    });
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        drawer.dataset.open = 'false';
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Interactive Phone Screen Switcher
+    const tabs = document.querySelectorAll('.switcher-btn');
+    const panels = document.querySelectorAll('.phone-panel');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        panels.forEach((p) => {
+          p.hidden = p.id !== tab.getAttribute('aria-controls');
+        });
+      });
+    });
+
+    // Interactive Recorder Demo Timer
+    let recRunning = true;
+    let recSeconds = 32 * 60 + 14;
+    const recTimerEl = document.getElementById('rec-timer');
+    const recChunkEl = document.getElementById('rec-chunk-time');
+    const recPill = document.getElementById('rec-pill');
+    const recStatusText = document.getElementById('rec-status-text');
+    const recToggleBtn = document.getElementById('rec-toggle-btn');
+    const recDoneBtn = document.getElementById('rec-done-btn');
+
+    function formatTime(totalSec) {
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    setInterval(() => {
+      if (!recRunning) return;
+      recSeconds += 1;
+      recTimerEl.textContent = formatTime(recSeconds);
+      const chunkSec = recSeconds % 600;
+      const mb = ((chunkSec * 5) / 1024).toFixed(1);
+      recChunkEl.textContent = `${formatTime(chunkSec)} / 10:00 · ~${mb} MB`;
+    }, 1000);
+
+    recToggleBtn.addEventListener('click', () => {
+      recRunning = !recRunning;
+      recPill.dataset.running = String(recRunning);
+      recStatusText.textContent = recRunning ? 'MEREKAM' : 'DIJEDA';
+      recToggleBtn.textContent = recRunning ? 'Jeda' : 'Lanjut';
+    });
+
+    recDoneBtn.addEventListener('click', () => {
+      document.getElementById('tab-detail').click();
+    });
+
+    // Interactive Detail Sub-tabs & Timestamp Seek Demo
+    const subTabs = document.querySelectorAll('.detail-tab');
+    const subPanels = {
+      ringkasan: document.getElementById('subtab-ringkasan'),
+      tindak: document.getElementById('subtab-tindak'),
+      transkrip: document.getElementById('subtab-transkrip'),
+    };
+    subTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.subtab;
+        subTabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        Object.entries(subPanels).forEach(([k, el]) => {
+          el.hidden = k !== key;
+        });
+      });
+    });
+
+    const playerLabel = document.getElementById('player-label');
+    const playerTime = document.getElementById('player-time');
+    document.querySelectorAll('.ts-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const t = btn.dataset.seek;
+        playerLabel.textContent = 'Memutar dari penanda waktu';
+        playerTime.textContent = t;
+      });
+    });
+
+    const copyMdDemo = document.getElementById('copy-md-demo');
+    copyMdDemo.addEventListener('click', () => {
+      copyMdDemo.textContent = 'Tersalin ✓';
+      copyMdDemo.style.background = 'var(--mint)';
+      setTimeout(() => {
+        copyMdDemo.textContent = 'Salin MD';
+        copyMdDemo.style.background = 'var(--white)';
+      }, 1800);
+    });
+
+    // Hydrate latest GitHub Release sizes & links automatically (with safe static fallbacks)
+    (async function loadLatestRelease() {
+      const formatMb = (bytes) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      try {
+        const res = await fetch('https://api.github.com/repos/hyenavia/bimora/releases/latest', {
+          headers: { Accept: 'application/vnd.github+json' },
+        });
+        if (!res.ok) return;
+        const release = await res.json();
+        const assets = Array.isArray(release.assets) ? release.assets : [];
+
+        const arm64 = assets.find((a) => /arm64.*\.apk$/i.test(a.name))
+          || assets.find((a) => /\.apk$/i.test(a.name));
+        const armv7 = assets.find((a) => /(armv7|armeabi-v7a).*\.apk$/i.test(a.name));
+
+        const tag = release.tag_name || 'latest';
+        const published = release.published_at
+          ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+              .format(new Date(release.published_at))
+          : '';
+
+        if (published) {
+          document.getElementById('release-meta-badge').textContent =
+            `Rilis ${tag} · Diperbarui ${published}`;
+        }
+
+        if (arm64) {
+          const sizeLabel = formatMb(arm64.size);
+          document.getElementById('hero-apk-btn').href = arm64.browser_download_url;
+          document.getElementById('dl-arm64-link').href = arm64.browser_download_url;
+          document.getElementById('arm64-size').textContent = sizeLabel;
+          document.getElementById('arm64-filename').textContent = arm64.name;
+          document.getElementById('install-filename').textContent = arm64.name;
+          document.getElementById('hero-version-badge').textContent = `Rilis ${tag} · ${sizeLabel}`;
+          document.getElementById('hero-size-note').textContent =
+            `Versi 64-bit (${sizeLabel}) · Rilis ${tag}`;
+        }
+
+        if (armv7) {
+          const sizeLabel = formatMb(armv7.size);
+          document.getElementById('dl-armv7-link').href = armv7.browser_download_url;
+          document.getElementById('armv7-size').textContent = sizeLabel;
+          document.getElementById('armv7-filename').textContent = armv7.name;
+        }
+      } catch (_) {
+        // Fallback to static latest download URLs already in HTML
+      }
+    })();
+  </script>
+</body>
+</html>
