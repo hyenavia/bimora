@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "320932760940-97ptpjifiv0k8kua9pb79k9v4br6rinc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hyenavia.bimora",
+            "certificate_hash": "5070cf87f0e7c6778d203c7d92fdd438e4d924be"
+          }
+        },
+        {
           "client_id": "320932760940-ljq2t8br3ahbp4sj9nmo94kfqeuhsmsa.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
