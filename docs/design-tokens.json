@@ -1,0 +1,127 @@
+{
+  "brand": {
+    "name": "Bimora",
+    "version": "2.0",
+    "direction": "Friendly Neobrutalism",
+    "tagline": "Every Guidance, A Step Forward.",
+    "fontFamily": "Plus Jakarta Sans"
+  },
+  "colors": {
+    "ink": "#20202A",
+    "midnightIndigo": "#252943",
+    "bimoraPurple": "#7779C9",
+    "softLavender": "#B8B9EA",
+    "lavenderMist": "#E9E8F5",
+    "softIvory": "#FAF9F6",
+    "lemon": "#F5E98B",
+    "mint": "#B8E2CC",
+    "coral": "#F2A7A0",
+    "white": "#FFFFFF",
+    "textSecondary": "#555568",
+    "border": "#20202A",
+    "success": "#B8E2CC",
+    "warning": "#F5E98B",
+    "error": "#F2A7A0",
+    "info": "#B8B9EA"
+  },
+  "spacing": {
+    "xxs": 4,
+    "xs": 8,
+    "sm": 12,
+    "md": 16,
+    "lg": 20,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 40,
+    "4xl": 48
+  },
+  "radius": {
+    "sm": 6,
+    "md": 8,
+    "lg": 12,
+    "xl": 14,
+    "pill": 999
+  },
+  "borders": {
+    "thin": 1,
+    "default": 2,
+    "strong": 3,
+    "color": "#20202A"
+  },
+  "shadows": {
+    "card": {
+      "x": 4,
+      "y": 4,
+      "blur": 0,
+      "spread": 0,
+      "color": "#20202A"
+    },
+    "button": {
+      "x": 3,
+      "y": 3,
+      "blur": 0,
+      "spread": 0,
+      "color": "#20202A"
+    },
+    "floating": {
+      "x": 6,
+      "y": 6,
+      "blur": 0,
+      "spread": 0,
+      "color": "#20202A"
+    }
+  },
+  "typography": {
+    "display": {
+      "size": 34,
+      "weight": 800,
+      "height": 1.15
+    },
+    "h1": {
+      "size": 28,
+      "weight": 800,
+      "height": 1.2
+    },
+    "h2": {
+      "size": 22,
+      "weight": 800,
+      "height": 1.25
+    },
+    "h3": {
+      "size": 18,
+      "weight": 700,
+      "height": 1.3
+    },
+    "bodyLarge": {
+      "size": 16,
+      "weight": 500,
+      "height": 1.55
+    },
+    "body": {
+      "size": 14,
+      "weight": 500,
+      "height": 1.55
+    },
+    "label": {
+      "size": 12,
+      "weight": 800,
+      "height": 1.25
+    },
+    "caption": {
+      "size": 11,
+      "weight": 600,
+      "height": 1.35
+    }
+  },
+  "components": {
+    "buttonHeight": {
+      "small": 36,
+      "medium": 46,
+      "large": 54
+    },
+    "inputHeight": 50,
+    "cardPadding": 16,
+    "defaultBorderWidth": 2,
+    "pressedOffset": 2
+  }
+}

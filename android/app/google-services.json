@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "320932760940",
+    "project_id": "bimora-87f9d",
+    "storage_bucket": "bimora-87f9d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:320932760940:android:39f11f64039ac02833f749",
+        "android_client_info": {
+          "package_name": "com.hyenavia.bimora"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEL5iFGEthoVn5J84DK8l7qiO4cnsGdFg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,132 @@
+rules_version = '2';
+
+// Assumed Data Model — Bimora (Catatan Bimbingan TA)
+//
+// Collection: users/{uid}/sessions/{sessionId}
+// Ownership: Strictly per-user via path wildcard (`request.auth.uid == uid`).
+//            No parent `users/{uid}` document is used; all other paths are denied.
+// Fields (all required on create and update; no extraneous fields allowed):
+//   - tanggal: timestamp
+//   - dosen: string (0..150)
+//   - bab: string (0..80)
+//   - topik: string (1..200)
+//   - status: string ('draf' | 'ditranskripsi' | 'dikoreksi' | 'selesai')
+//   - transkrip: string (0..750000)
+//   - ringkasan: map (exact keys: singkat string 0..5000, poin_bahasan list <=100,
+//                     keputusan list <=100, pertanyaan_terbuka list <=100)
+//   - revisi: list (<=150)
+//   - audio: list (<=30)
+//   - dibuat: timestamp (immutable on update)
+//   - diubah: timestamp
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(value, minLen, maxLen) {
+      return value is string &&
+             value.size() >= minLen &&
+             value.size() <= maxLen;
+    }
+
+    function isValidList(value, maxSize) {
+      return value is list && value.size() <= maxSize;
+    }
+
+    // Domain validators
+    function sessionAllowedFields() {
+      return [
+        'tanggal',
+        'dosen',
+        'bab',
+        'topik',
+        'status',
+        'transkrip',
+        'ringkasan',
+        'revisi',
+        'audio',
+        'dibuat',
+        'diubah'
+      ];
+    }
+
+    function isValidSessionStatus(status) {
+      return status is string &&
+             status in ['draf', 'ditranskripsi', 'dikoreksi', 'selesai'];
+    }
+
+    function isValidRingkasan(ringkasan) {
+      let allowedKeys = [
+        'singkat',
+        'poin_bahasan',
+        'keputusan',
+        'pertanyaan_terbuka'
+      ];
+      return ringkasan is map &&
+             ringkasan.keys().hasOnly(allowedKeys) &&
+             ringkasan.keys().hasAll(allowedKeys) &&
+             isValidString(ringkasan.singkat, 0, 5000) &&
+             isValidList(ringkasan.poin_bahasan, 100) &&
+             isValidList(ringkasan.keputusan, 100) &&
+             isValidList(ringkasan.pertanyaan_terbuka, 100);
+    }
+
+    function isValidSession(data) {
+      let fields = sessionAllowedFields();
+      return hasOnlyAllowedFields(data, fields) &&
+             hasRequiredFields(data, fields) &&
+             data.tanggal is timestamp &&
+             isValidString(data.dosen, 0, 150) &&
+             isValidString(data.bab, 0, 80) &&
+             isValidString(data.topik, 1, 200) &&
+             isValidSessionStatus(data.status) &&
+             isValidString(data.transkrip, 0, 750000) &&
+             isValidRingkasan(data.ringkasan) &&
+             isValidList(data.revisi, 150) &&
+             isValidList(data.audio, 30) &&
+             data.dibuat is timestamp &&
+             data.diubah is timestamp;
+    }
+
+    // Per-user guidance sessions
+    match /users/{uid}/sessions/{sessionId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid) &&
+                       isValidSession(request.resource.data);
+
+      // Supports full and partial updates (e.g., toggling revisi + diubah)
+      // because request.resource.data holds the merged post-update document.
+      allow update: if isOwner(uid) &&
+                       isValidSession(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['dibuat']);
+
+      allow delete: if isOwner(uid);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

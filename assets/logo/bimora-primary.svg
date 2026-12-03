@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-labelledby="title desc">
+<title id="title">Bimora logo</title><desc id="desc">Open notebook with a forward path and completion checkmark, beside the Bimora wordmark.</desc>
+<g transform="translate(0 8) scale(1.05)"><g id="bimora-mark" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 27 C18 20 24 16 31 18 L48 23 L48 66 L30 60 C23 58 18 61 18 68 Z"
+        fill="none" stroke="#7779C9" stroke-width="6"/>
+  <path d="M82 27 C82 20 76 16 69 18 L52 23 L52 66 L70 60 C77 58 82 61 82 68 Z"
+        fill="none" stroke="#7779C9" stroke-width="6"/>
+  <path d="M50 28 L50 68" fill="none" stroke="#B8B9EA" stroke-width="4"/>
+  <path d="M29 47 C38 47 42 43 49 38 C57 32 64 31 72 33"
+        fill="none" stroke="#252943" stroke-width="5"/>
+  <path d="M65 25 L73 33 L65 41" fill="none" stroke="#252943" stroke-width="5"/>
+  <circle cx="76" cy="69" r="12" fill="#7779C9" stroke="#FAF9F6" stroke-width="3"/>
+  <path d="M70.5 69 L74.5 73 L82 64.5" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+</g></g>
+<text x="118" y="82" font-family="Plus Jakarta Sans, Manrope, Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-3" fill="#252943">bimora<tspan fill="#7779C9">.</tspan></text>
+</svg>
